@@ -1,0 +1,66 @@
+# Allow Backend → Database Traffic
+# Permits only backend pods to access the database on port 5432
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-to-db
+  namespace: production
+spec:
+  # Apply to database pods
+  podSelector:
+    matchLabels:
+      app: database
+      tier: data
+
+  policyTypes:
+  - Ingress
+
+  ingress:
+  - from:
+    # Only allow from backend pods
+    - podSelector:
+        matchLabels:
+          app: backend
+          tier: api
+
+    ports:
+    # PostgreSQL port (change to 3306 for MySQL, 27017 for MongoDB, etc.)
+    - protocol: TCP
+      port: 5432
+
+---
+# Egress policy for backend to reach database
+# Apply this to backend pods if you have default deny egress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend-egress-to-db
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    # Allow outbound to database pods
+    - podSelector:
+        matchLabels:
+          app: database
+    ports:
+    - protocol: TCP
+      port: 5432
+
+  # Also allow DNS resolution (critical!)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    - podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53

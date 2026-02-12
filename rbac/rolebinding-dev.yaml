@@ -1,0 +1,27 @@
+# RoleBinding - Connects users/groups to the developer role
+# This binds the developer role to specific users and groups
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developer-binding
+  namespace: dev
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: developer  # Reference to the role we created
+subjects:
+# Bind to a specific user
+- kind: User
+  name: john@company.com
+  apiGroup: rbac.authorization.k8s.io
+
+# Bind to an entire group (all members get these permissions)
+- kind: Group
+  name: dev-team
+  apiGroup: rbac.authorization.k8s.io
+
+# You can also bind to service accounts
+# - kind: ServiceAccount
+#   name: dev-service-account
+#   namespace: dev

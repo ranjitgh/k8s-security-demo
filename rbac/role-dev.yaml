@@ -1,0 +1,25 @@
+# Developer Role - Namespace-scoped permissions for dev namespace
+# Allows developers to manage pods, deployments, and services in dev namespace only
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: dev
+  name: developer
+rules:
+# Allow access to core and apps API groups
+- apiGroups: ["", "apps"]
+  # Resources the role can access
+  resources: ["pods", "deployments", "services"]
+  # Actions that can be performed (full CRUD)
+  verbs: ["get", "list", "create", "update", "patch", "delete"]
+
+# Read-only access to pod logs for debugging
+- apiGroups: [""]
+  resources: ["pods/log"]
+  verbs: ["get", "list"]
+
+# Read access to config maps (but not secrets!)
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get", "list"]

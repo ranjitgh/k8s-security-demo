@@ -1,0 +1,58 @@
+# Allow Frontend → Backend Traffic
+# Permits frontend pods to communicate with backend pods on port 8080
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-backend
+  namespace: production
+spec:
+  # Apply this policy to backend pods
+  podSelector:
+    matchLabels:
+      app: backend
+      tier: api
+
+  policyTypes:
+  - Ingress
+
+  ingress:
+  - from:
+    # Only allow traffic from frontend pods
+    - podSelector:
+        matchLabels:
+          app: frontend
+          tier: web
+
+    ports:
+    # Only on the backend API port
+    - protocol: TCP
+      port: 8080
+
+---
+# Alternative: Allow from specific namespace
+# Useful for multi-tenant environments
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-backend-namespace
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    # Allow from pods in the 'frontend' namespace
+    - namespaceSelector:
+        matchLabels:
+          name: frontend
+    # AND with these pod labels
+    - podSelector:
+        matchLabels:
+          app: frontend
+    ports:
+    - protocol: TCP
+      port: 8080

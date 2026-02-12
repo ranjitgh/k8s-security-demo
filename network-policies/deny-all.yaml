@@ -1,0 +1,32 @@
+# Default Deny All Network Policy
+# CRITICAL: Apply this FIRST to block all traffic, then selectively allow
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: production
+spec:
+  # Empty podSelector = applies to ALL pods in the namespace
+  podSelector: {}
+
+  policyTypes:
+  - Ingress  # Block all incoming traffic
+  - Egress   # Block all outgoing traffic
+
+  # No ingress/egress rules defined = DENY ALL
+  # This creates a "zero trust" network by default
+
+---
+# Alternative: Deny only ingress (allow egress)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: production
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  # Egress not specified, so pods can make outbound connections
+  # Use this if you need DNS, external APIs, etc.
